@@ -1,5 +1,0 @@
-KEIL5 C51软件的KEIL公司官方下载地址：
-
-https://www.keil.com/download/product/
-
-（请将以上地址链接复制到电脑浏览器上打开）
