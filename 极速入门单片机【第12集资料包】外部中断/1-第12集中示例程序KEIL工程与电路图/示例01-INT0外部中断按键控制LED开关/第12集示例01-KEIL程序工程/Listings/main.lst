@@ -1,0 +1,94 @@
+C51 COMPILER V9.60.7.0   MAIN                                                              04/24/2025 11:54:12 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN .\Objects\main.obj
+COMPILER INVOKED BY: C:\Keil_v5\C51\BIN\C51.EXE main.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\main
+                    -.lst) TABS(2) OBJECT(.\Objects\main.obj)
+
+line level    source
+
+   1          /*
+   2          程序名：第11集中示例程序KEIL工程与电路图\示例01-INT0外部中断按键控制LED开关
+   3          编写人：杜洋
+   4          时间：21世纪第10坤年
+   5          说明：
+   6          单片机型号：STC15F2K60S2
+   7          内部时钟频繁：11.0592MHz
+   8          */
+   9          
+  10          
+  11          #include "STC15F2K60S2.h" //调用单片机头文件
+  12          
+  13          #define LED1   P00  //设置LED连接的I/O口
+  14          #define LED2   P01  //设置LED连接的I/O口
+  15          #define KEY1   P32  //设置按键连接的I/O口
+  16          
+  17          void DELAY_MS (unsigned int a){ //1毫秒延时函数
+  18   1          unsigned int i;
+  19   1          while( a-- != 0){
+  20   2              for(i = 0; i < 580; i++);//1毫秒循环次数580
+  21   2          }
+  22   1      }
+  23          
+  24          void INT0_DELAY_MS (unsigned int a){ //1毫秒延时函数【INT0专用】
+  25   1          unsigned int i;
+  26   1          while( a-- != 0){
+  27   2              for(i = 0; i < 580; i++);//1毫秒循环次数580
+  28   2          }
+  29   1      }
+  30          
+  31          void INT0_KEY() interrupt 0  //INT0中断入口【序号是0】
+  32          {  
+  33   1          EA = 0; //总中断开关【进入处理程序后关，防止其他中断干扰】
+  34   1          if(KEY1 == 0){ //判断按键是否按下（按下为0）
+  35   2              INT0_DELAY_MS(20); //延时躲开抖动
+  36   2              if(KEY1 == 0){ //稳定后再次判断按键是否按下（按下为0）
+  37   3                LED2 = ~ LED2; //将输出控制端口状态反转
+  38   3              }     
+  39   2          } 
+  40   1          EA = 1; //总中断允许开关    
+  41   1      }
+  42          
+  43          
+  44          void main (void)//主函数
+  45          {
+  46   1          //LED灯的IO端口设置
+  47   1          P0M0 = 0x03;  //IO端口模式设置【P00和P01推挽】
+  48   1          P0M1 = 0x00;  //IO端口模式设置
+  49   1          LED1  = 0; //输出端口的初始状态
+  50   1          LED2  = 0; //输出端口的初始状态
+  51   1        
+  52   1          //中断功能初始化（INT0端口复用P32）
+  53   1          KEY1 = 1; //端口的初始状态【双向模式的高电平】
+  54   1          IT0 = 1; //设置INT0中断类型 (1下降沿，0上升/下降沿)
+C51 COMPILER V9.60.7.0   MAIN                                                              04/24/2025 11:54:12 PAGE 2   
+
+  55   1          PX0 = 0; //如没有特别重要的中断，可不设置PX
+  56   1          EX0 = 1; //INT0外部中断开关
+  57   1          EA = 1; //总中断开关
+  58   1      
+  59   1        
+  60   1          while(1) //主循环
+  61   1          {
+  62   2              LED1 = 1;  //控制LED状态（推挽模式下1为点亮，0为熄灭）
+  63   2              DELAY_MS(500); //延时参数中的时间（单位毫秒）
+  64   2              LED1 = 0;  //控制LED状态（推挽模式下1为点亮，0为熄灭）
+  65   2              DELAY_MS(500); //延时参数中的时间（单位毫秒）
+  66   2          }        
+  67   1      }
+  68          
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    151    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =   ----    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

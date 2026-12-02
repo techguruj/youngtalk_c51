@@ -1,0 +1,106 @@
+C51 COMPILER V9.60.7.0   MAIN                                                              04/16/2025 21:11:53 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN .\Objects\main.obj
+COMPILER INVOKED BY: C:\Keil_v5\C51\BIN\C51.EXE main.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\main
+                    -.lst) TABS(2) OBJECT(.\Objects\main.obj)
+
+line level    source
+
+   1          /*
+   2          程序名：第10集中示例程序KEIL工程与电路图\示例05-4个阵列按键控制4个LED
+   3          编写人：杜洋
+   4          时间：21世纪第10坤年
+   5          说明：
+   6          单片机型号：STC15F2K60S2
+   7          内部时钟频繁：11.0592MHz
+   8          */
+   9          
+  10          
+  11          
+  12          
+  13          #include "STC15F2K60S2.h" //调用单片机头文件
+  14          
+  15          #define  H1  P00 //阵列按键的定义
+  16          #define  H2  P01 
+  17          #define  L1  P02 
+  18          #define  L2  P03 
+  19          #define  LED1  P04 //4个LED引脚定义
+  20          #define  LED2  P05 
+  21          #define  LED3  P06
+  22          #define  LED4  P07
+  23          
+  24          void DELAY_MS (unsigned int a){ //1毫秒延时函数
+  25   1          unsigned int i;
+  26   1          while( a-- != 0){
+  27   2              for(i = 0; i < 580; i++);
+  28   2              //每1MHz的i上限值是52.4，乘以时钟频率的结果取整数。注意：此为粗略延时，精准延时请用定时器
+  29   2              //例如：在STC-ISP中选择内部IRC时钟频率是11.0592MHz，52.4×11.0592=579.5，四舍五入=580
+  30   2              //常用经典值：11.0592MHz=580，6MHz=314，12MHz=629，24MHz=1258，27MHz=1415）
+  31   2          }
+  32   1      }
+  33          /*********************************************************************************************/
+  34          unsigned char KEY (void){//键盘处理函数（返回值是按键编号）
+  35   1        unsigned char a,b;//定义变量
+  36   1        a=0;b=0;//给出变量的初始值
+  37   1        H1=0;H2=0;L1=1;L2=1;//开始检测阵列按键的初始电平状态
+  38   1        if(L1==0 || L2==0){ //检查高电平的按键端口是否变化（L1或L2任何一个为0表示有键按下）
+  39   2          DELAY_MS (20);//延时20毫秒消抖动
+  40   2          if(L1==0 || L2==0){ //检查高电平的按键端口是否变化
+  41   3            if(L1==0)a=1;//有键按下时记录下变成低电平的【列】序号
+  42   3            if(L2==0)a=2;//
+  43   3            H1=1;H2=1;L1=0;L2=0; //将行和列的电平状态反转   
+  44   3            if(H1==0)a+=10;//有键按下时记录下变成低电平的【行】序号
+  45   3            if(H2==0)a+=20;// 
+  46   3            //接下来计算得出按键编号
+  47   3            if(a==11)b=2;//通过采集的行和列序号的组合，得出按键编号
+  48   3            if(a==12)b=1;
+  49   3            if(a==21)b=4;
+  50   3            if(a==22)b=3; 
+  51   3            H1=0;H2=0;L1=1;L2=1;//开始检测阵列按键的初始电平状态
+  52   3            while(L1==0 || L2==0); //循环空等待按键放开   
+  53   3            DELAY_MS (20);//延时20毫秒消抖动
+  54   3            
+C51 COMPILER V9.60.7.0   MAIN                                                              04/16/2025 21:11:53 PAGE 2   
+
+  55   3          }
+  56   2        }
+  57   1      return (b);//将b作为返回值（返回值是按键编号1~4）
+  58   1      }
+  59          /*********************************************************************************************/
+  60          void main (void)//主函数
+  61          {
+  62   1          unsigned char a;//定义变量
+  63   1          P0M0 = 0xF0;  //IO端口模式设置寄存器（P00~P03为推挽，P04~P07为双向）
+  64   1          P0M1 = 0x00;  //IO端口模式设置寄存器
+  65   1          LED1 = 0;//给出4个LED的初始状态
+  66   1          LED2 = 0;
+  67   1          LED3 = 0;
+  68   1          LED4 = 0;
+  69   1          H1=0;H2=0;L1=1;L2=1;//开始检测阵列按键的初始电平状态
+  70   1          while(1) //主循环
+  71   1          {
+  72   2              a = KEY();//扫描阵列按键 将结果放入a
+  73   2              if(a == 1)LED1=~LED1;//开关LED1
+  74   2              if(a == 2)LED2=~LED2;//开关LED2
+  75   2              if(a == 3)LED3=~LED3;//开关LED3
+  76   2              if(a == 4)LED4=~LED4;//开关LED4
+  77   2            
+  78   2          }        
+  79   1      }
+  80          /*********************************************************************************************/
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    183    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =   ----    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

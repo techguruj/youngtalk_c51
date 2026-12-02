@@ -1,0 +1,59 @@
+C51 COMPILER V9.60.7.0   MAIN                                                              06/18/2025 19:54:21 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN .\Objects\main.obj
+COMPILER INVOKED BY: C:\Keil_v5\C51\BIN\C51.EXE main.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\main
+                    -.lst) TABS(2) OBJECT(.\Objects\main.obj)
+
+line level    source
+
+   1          /*
+   2          程序名：第15集中示例程序KEIL工程与电路图\示例02-T0定时器输出驱动蜂鸣器
+   3          编写人：杜洋
+   4          时间：21世纪第10坤年
+   5          说明：
+   6          单片机型号：STC15F2K60S2
+   7          内部时钟频繁：11.0592MHz
+   8          */
+   9          
+  10          #include "STC15F2K60S2.h" //调用单片机头文件
+  11          
+  12          /*********************************************************************************************/
+  13          //定时器T0初始化函数（在STC-ISP软件中的【定时器计算机】自动生成以下内容）
+  14          void Timer0_Init(void)    //500微秒@11.0592MHz
+  15          {
+  16   1        AUXR |= 0x80;     //定时器时钟1T模式
+  17   1        TMOD &= 0xF0;     //设置定时器模式
+  18   1        TL0 = 0x66;       //设置定时初始值
+  19   1        TH0 = 0xEA;       //设置定时初始值
+  20   1        TF0 = 0;        //清除TF0标志
+  21   1        TR0 = 1;        //定时器0开始计时
+  22   1      }
+  23          
+  24          /*********************************************************************************************/
+  25          void main (void){ //主程序 
+  26   1        
+  27   1        Timer0_Init(); //初始值定时器参数（由STC-ISP自动生成）
+  28   1        INT_CLKO |= 0x01; //使能定时器0的时钟输出功能（P3.5）
+  29   1      
+  30   1        while (1){//主循环
+  31   2      
+  32   2        }
+  33   1      }
+  34          /*********************************************************************************************/
+  35          
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =     25    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =   ----    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

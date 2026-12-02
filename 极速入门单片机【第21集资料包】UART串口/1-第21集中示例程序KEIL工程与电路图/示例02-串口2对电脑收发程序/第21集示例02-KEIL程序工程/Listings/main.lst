@@ -1,0 +1,113 @@
+C51 COMPILER V9.60.7.0   MAIN                                                              08/17/2025 19:46:17 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN .\Objects\main.obj
+COMPILER INVOKED BY: C:\Keil_v5\C51\BIN\C51.EXE main.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\main
+                    -.lst) TABS(2) OBJECT(.\Objects\main.obj)
+
+line level    source
+
+   1          /*
+   2          程序名：第21集中示例程序KEIL工程与电路图\示例02-串口2对电脑收发程序
+   3          编写人：杜洋
+   4          时间：21世纪第10坤年
+   5          说明：
+   6          单片机型号：STC15F2K60S2
+   7          内部时钟频繁：11.0592MHz
+   8          电路连接：一个LED接在单片机第1脚低电平点亮
+   9          效果：上电后LED闪烁
+  10          */
+  11          
+  12          //【注意电路连接】串口2对应引脚是P1.0（RXD）和P1.1（TXD）
+  13          
+  14          #include "STC15F2K60S2.h" //调用单片机头文件
+  15          
+  16          bit busy;                       //用于记录串口忙碌的标志位
+  17          bit STA;                        //串口收到数据标志位STA
+  18          unsigned char BUF2;             //串口数据内容写入变量
+  19          
+  20          /*********************************************************************************************/
+  21          //以下是串口2收发的相关函数
+  22          
+  23          void Uart2_Isr(void) interrupt 8 //串口2中断处理程序【串口2中断序号8】
+  24          {
+  25   1          if (S2CON & 0x02) //检测串口2发送中断
+  26   1          {
+  27   2            S2CON &= ~0x02; //清除串口2发送中断请求位
+  28   2            busy = 0;       //清忙标志
+  29   2          }
+  30   1          if (S2CON & 0x01) //检测串口2接收中断
+  31   1          {
+  32   2            S2CON &= ~0x01; //清除串口2接收中断请求位
+  33   2            STA = 1;        //串口收到数据标志位STA
+  34   2            BUF2 = S2BUF;   //串口数据内容写入变量BUF
+  35   2          }
+  36   1      }
+  37          
+  38          void UART2_TX(unsigned char d) //串口发送1个数据函数
+  39          {
+  40   1          while (busy);             //等待前面的数据发送完成
+  41   1          busy = 1;                 //发送新数据时将忙碌标志置1
+  42   1          S2BUF = d;                 //开始发送数据到UART数据寄存器
+  43   1      }
+  44          
+  45          void UART2_TX_STR(unsigned char *s) //串口发送多个数据（字符串）函数
+  46          {
+  47   1          while (*s){                 //检测字符串结束标志
+  48   2              UART2_TX(*s++);         //发送当前字符
+  49   2          }
+  50   1      }
+  51          
+  52          void Uart2_Init(void) //115200bps@11.0592MHz
+  53          {
+  54   1        S2CON = 0x50;   //8位数据,可变波特率
+C51 COMPILER V9.60.7.0   MAIN                                                              08/17/2025 19:46:17 PAGE 2   
+
+  55   1        AUXR |= 0x04;   //定时器时钟1T模式
+  56   1        T2L = 0xE8;     //设置定时初始值
+  57   1        T2H = 0xFF;     //设置定时初始值
+  58   1        AUXR |= 0x10;   //定时器2开始计时
+  59   1        IE2 |= 0x01;    //使能串口2中断
+  60   1      }
+  61          
+  62          /*********************************************************************************************/
+  63          void main ( ) //主函数
+  64          {
+  65   1          #define S2_S0 0x01              //P_SW2.0
+  66   1        
+  67   1          //【切换串口2复用的端口】
+  68   1          P_SW2 &= ~S2_S0;            //S2_S0=0 (P1.0/RxD2, P1.1/TxD2)
+  69   1      //  P_SW2 |= S2_S0;             //S2_S0=1 (P4.6/RxD2_2, P4.7/TxD2_2)
+  70   1       
+  71   1          Uart2_Init(); //初始化串口2
+  72   1          EA = 1;           //开总中断
+  73   1        
+  74   1          UART2_TX_STR("洋桃电子 www.doyoung.net \r\n");  //开机后发送一次字符串
+  75   1        
+  76   1          while(1) //主循环
+  77   1          {
+  78   2              if(STA == 1){ //判断串口接收标志位 是否收到数据
+  79   3                UART2_TX_STR("串口2收到RXD=");    //发送中英文字符串
+  80   3                UART2_TX(BUF2);                   //显示串口2接收到的字符
+  81   3                UART2_TX_STR(" \r\n");            //发送回车（换行）
+  82   3                STA = 0;                          //标志位清0 为下次接收做准备
+  83   3              }     
+  84   2          }        
+  85   1      }
+  86          
+  87          
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    139    ----
+   CONSTANT SIZE    =     46    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =      1       3
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =      2    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

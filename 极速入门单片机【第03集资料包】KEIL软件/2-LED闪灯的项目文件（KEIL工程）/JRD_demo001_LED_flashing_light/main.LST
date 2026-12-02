@@ -1,0 +1,130 @@
+C51 COMPILER V9.60.7.0   MAIN                                                              01/18/2025 16:22:45 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN main.OBJ
+COMPILER INVOKED BY: C:\Keil_v5\C51\BIN\C51.EXE main.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND TABS(2)
+
+line level    source
+
+   1          
+   2          /*********************************************************
+   3          程序：点亮LED
+   4          单片机型号：STC15F2K60-DIP40
+   5          晶振频率：11.0592MHz
+   6          日期：2024-9-11
+   7          作者：杜洋
+   8          **********************************************************/
+   9          
+  10          #include "STC15F2K60S2.h"
+  11          
+  12          void DELAY_MS (unsigned int a){ //1毫秒延时函数
+  13   1          unsigned int i; 
+  14   1          while( a-- != 0){
+  15   2              for(i = 0; i < 580; i++);
+  16   2          }
+  17   1      }
+  18          
+  19          
+  20          void main() //主函数
+  21          {
+  22   1        //变量部分
+  23   1        unsigned int a;//定义一个普通变量
+  24   1        
+  25   1        P2M0=0xFF;//将LED连接的引脚全部设置为【推挽模式】M0为1
+  26   1        P2M1=0x00;//
+  27   1      
+  28   1        while(1) //主循环
+  29   1          { 
+  30   2            a = 500;//设置变量a的值
+  31   2            
+  32   2            P25=0;//引脚对应LED【点亮】
+  33   2            DELAY_MS(a);//延时等待【a毫秒】
+  34   2            P25=1;//引脚对应LED【点亮】
+  35   2            DELAY_MS(a);//延时等待【a毫秒】
+  36   2          }
+  37   1      }
+  38          
+  39          
+  40          
+  41          /***********************************
+  42          
+  43          
+  44          
+  45          
+  46          
+  47          【单片机引脚定义--STC15F2K60-DIP40】
+  48          --左侧
+  49          【01】P0.0/AD0
+  50          【02】P0.1/AD1
+  51          【03】P0.2/AD2
+  52          【04】P0.3/AD3
+  53          【05】P0.4/AD4
+  54          【06】P0.5/AD5
+  55          【07】P0.6/AD6
+C51 COMPILER V9.60.7.0   MAIN                                                              01/18/2025 16:22:45 PAGE 2   
+
+  56          【08】P0.7/AD7
+  57          【09】P1.0/ADC0/CCP1/RXD2
+  58          【10】P1.1/ADC1/CCP0/TXD2
+  59          【11】P1.2/ADC2/SS/ECI
+  60          【12】P1.3/ADC3/MOSI
+  61          【13】P1.4/ADC4/MISO
+  62          【14】P1.5/ADC5/SCLK
+  63          【15】P1.6/ADC6/RXD_3/XTAL2
+  64          【16】P1.7/ADC7/TXD_3/XTAL1
+  65          【17】P5.4/RST/MCLKO/SS_3
+  66          【18】VCC电源输入正极（3.8~5.5V，标准值5V，电流不小于100mA）
+  67          【19】P5.5
+  68          【20】GND电源输入负极
+  69          --右侧
+  70          【21】P3.0/RXD/INT4/T2CLKO
+  71          【22】P3.1/TXD/T2
+  72          【23】P3.2/INT0
+  73          【24】P3.3/INT1
+  74          【25】P3.4/T0/T1CLKO/ECI2
+  75          【26】P3.5/T1/T0CLKO/CCP0_2
+  76          【27】P3.6/INT2/RXD_2/CCP1_2
+  77          【28】P3.7/INT3/TXD_2/CCP2/CCP2_2
+  78          【29】P4.1/MISO_3
+  79          【30】P4.2/WR
+  80          【31】P4.4/RD
+  81          【32】P2.0/A8/RSTOUT_LOW
+  82          【33】P2.1/A9/SCLK_2
+  83          【34】P2.2/A10/MISO_2
+  84          【35】P2.3/A11/MOSI_2
+  85          【36】P2.4/A12/ECI_3/SS_2
+  86          【37】P2.5/A13/CCP0_3
+  87          【38】P2.6/A14CCP1_3
+  88          【39】P2.7/A15CCP2_3
+  89          【40】P4.5/ALE
+  90          --
+  91          【复用功能说明】
+  92          【RST系统复位】第17脚RST是单片机复位接口（输入高电平时复位）
+  93          【低电平输出】第32脚RSTOUT在上电后输出低电平
+  94          【外扩RAM接口】AD0~15是16位并口地址线，WR和RD是读写切换
+  95          【ADC模数转换】ADC0~7是10位模数转换器的8个通道
+  96          【CCP外部信号捕获】
+  97          【ECI计数器脉冲输入】
+  98          【SPI接口】
+  99          - MOSI是SPI接口主机发送线
+ 100          - MISO是SPI接口主机接收线
+ 101          - SCLK是SPI接口时钟线
+ 102          - SS是SPI接口从机片选线
+ 103          【晶振时钟】第15和16脚XTAL2和XTAL1是外部晶振接口
+ 104          
+ 105          ************************************/
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =     59    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =   ----    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

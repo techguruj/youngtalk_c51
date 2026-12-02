@@ -1,0 +1,83 @@
+C51 COMPILER V9.60.7.0   MAIN                                                              07/30/2025 14:30:58 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN .\Objects\main.obj
+COMPILER INVOKED BY: C:\Keil_v5\C51\BIN\C51.EXE main.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\main
+                    -.lst) TABS(2) OBJECT(.\Objects\main.obj)
+
+line level    source
+
+   1          /*
+   2          程序名：第19集中示例程序KEIL工程与电路图\示例01-CPU延时实现LED呼吸灯程序
+   3          编写人：杜洋
+   4          时间：21世纪第10坤年
+   5          说明：
+   6          单片机型号：STC15F2K60S2
+   7          内部时钟频繁：11.0592MHz
+   8          电路连接：一个LED接在单片机第1脚低电平点亮
+   9          效果：上电后LED闪烁
+  10          */
+  11          
+  12          
+  13          
+  14          
+  15          #include "STC15F2K60S2.h" //调用单片机头文件
+  16          
+  17          #define DY_SPEED  10 //设置每一个明亮级的停留时间（范围0~65535）
+  18          #define DY_PWM    100 //设置明亮的总级数（级数过大会出现闪烁）（范围0~65535）
+  19          
+  20          /*********************************************************************************************/
+  21          void delay (unsigned int a){ //大约0.1ms延时程序（延时不必要准确）
+  22   1        unsigned char i;
+  23   1        while( --a != 0){
+  24   2          for(i = 0; i < 12; i++); 
+  25   2        }              
+  26   1      }
+  27          /*********************************************************************************************/
+  28          void main ( ) //主函数
+  29          {
+  30   1          unsigned int t=1; //定义占空比值存储变量
+  31   1          unsigned int i; //定义用于for循环的变量
+  32   1          bit LOOP=0; //定义LOOP循环切换标志（切换渐亮和渐暗循环）  
+  33   1      
+  34   1          while(1) //主循环
+  35   1          {
+  36   2              if(LOOP == 0){ //LED变亮循环（负责占空比不断变大的循环）
+  37   3                for(i = 0; i < DY_SPEED; i++){ //循环多次 使当前的亮度循环停留（用于控制呼吸速度）
+  38   4                    P11 = 0; //LED亮
+  39   4                    delay (t); //延时a的长度
+  40   4                    P11 = 1; //LED灭
+  41   4                    delay (DY_PWM-t);//延时总PWM长度减a
+  42   4                }
+  43   3                t++;//占空比值不断加1
+  44   3                if(t>(DY_PWM-2))LOOP = 1; //当占空比到达最小值时，切换LOOP到变暗循环
+  45   3              }
+  46   2              if(LOOP == 1){ //LED变暗循环（负责占空比不断变小的循环）
+  47   3                for(i = 0; i < DY_SPEED; i++){ //循环多次 使当前的亮度循环停留（用于控制呼吸速度）
+  48   4                    P11 = 0; //LED亮
+  49   4                    delay (t); //延时t的长度（点亮电平部分）
+  50   4                    P11 = 1; //LED灭
+  51   4                    delay (DY_PWM-t);//延时总PWM长度减t（熄灭电平部分）
+  52   4                }
+  53   3                t--;//占空比值不断减1
+  54   3                if(t<2)LOOP = 0; //当占空比到达最大值时，切换LOOP到变亮循环
+C51 COMPILER V9.60.7.0   MAIN                                                              07/30/2025 14:30:58 PAGE 2   
+
+  55   3              }
+  56   2          }        
+  57   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    124    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =   ----    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----       1
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

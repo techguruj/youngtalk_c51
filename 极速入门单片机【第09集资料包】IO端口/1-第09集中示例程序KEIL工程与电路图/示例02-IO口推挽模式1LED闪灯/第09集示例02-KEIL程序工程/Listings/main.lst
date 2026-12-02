@@ -1,0 +1,64 @@
+C51 COMPILER V9.60.7.0   MAIN                                                              04/02/2025 19:52:10 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN .\Objects\main.obj
+COMPILER INVOKED BY: C:\Keil_v5\C51\BIN\C51.EXE main.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\main
+                    -.lst) TABS(2) OBJECT(.\Objects\main.obj)
+
+line level    source
+
+   1          /*
+   2          程序名：第09集中示例程序KEIL工程与电路图\示例02-IO口推挽模式1LED闪灯
+   3          编写人：杜洋
+   4          时间：21世纪第10坤年
+   5          说明：
+   6          单片机型号：STC15F2K60S2
+   7          内部时钟频繁：11.0592MHz
+   8          */
+   9          
+  10          
+  11          
+  12          
+  13          #include "STC15F2K60S2.h" //调用单片机头文件
+  14          
+  15          
+  16          void DELAY_MS (unsigned int a){ //1毫秒延时函数
+  17   1          unsigned int i;
+  18   1          while( a-- != 0){
+  19   2              for(i = 0; i < 580; i++);
+  20   2              //每1MHz的i上限值是52.4，乘以时钟频率的结果取整数。注意：此为粗略延时，精准延时请用定时器
+  21   2              //例如：在STC-ISP中选择内部IRC时钟频率是11.0592MHz，52.4×11.0592=579.5，四舍五入=580
+  22   2              //常用经典值：11.0592MHz=580，6MHz=314，12MHz=629，24MHz=1258，27MHz=1415）
+  23   2          }
+  24   1      }
+  25          
+  26          
+  27          void main ( ) //主函数
+  28          {
+  29   1          P0M0 = 0x01;  //IO端口模式设置寄存器（需按电路连接要求设置）
+  30   1          P0M1 = 0x00;  //IO端口模式设置寄存器
+  31   1        
+  32   1          while(1) //主循环
+  33   1          {
+  34   2              P00 = 1;  //控制LED状态（推挽模式下1为点亮，0为熄灭）
+  35   2              DELAY_MS(500); //延时参数中的时间（单位毫秒）
+  36   2              P00 = 0;  //控制LED状态（推挽模式下1为点亮，0为熄灭）
+  37   2              DELAY_MS(500); //延时参数中的时间（单位毫秒）
+  38   2          }        
+  39   1      }
+  40          
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =     56    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =   ----    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

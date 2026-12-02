@@ -1,0 +1,103 @@
+C51 COMPILER V9.60.7.0   MAIN                                                              10/01/2025 22:01:59 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN .\Objects\main.obj
+COMPILER INVOKED BY: C:\Keil_v5\C51\BIN\C51.EXE main.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\main
+                    -.lst) TABS(2) OBJECT(.\Objects\main.obj)
+
+line level    source
+
+   1          /*
+   2          程序名：第25集中示例程序KEIL工程与电路图\示例01-EEPROM读写测试程序
+   3          编写人：杜洋
+   4          时间：21世纪第10坤年
+   5          说明：
+   6          单片机型号：STC15F2K60S2
+   7          内部时钟频繁：11.0592MHz
+   8          电路连接：见文件夹中的原理图
+   9          效果：
+  10          */
+  11          
+  12          //【注意电路连接】OLED对应引脚是P4.7（SCL）和P2.7（SDA）
+  13          
+  14          #include "STC15F2K60S2.h" //调用单片机头文件
+  15          #include "I2CBUS.c"   //I2C总线程序文件
+  16          #include "OLED.c"     //OLED屏幕程序文件
+  17          #include "EEPROM.C" //调用单片机头文件
+  18          
+  19          /*********************************************************************************************/
+  20          void DELAY_MS (unsigned int a){ //1毫秒延时函数
+  21   1          unsigned int i; 
+  22   1          while( a-- != 0){
+  23   2              for(i = 0; i < 580; i++);
+  24   2          }
+  25   1      }
+  26          /*********************************************************************************************/
+  27          void main () //主函数
+  28          {
+  29   1          unsigned int a=0;//用于计数的变量
+  30   1          DELAY_MS(500);//延时等待OLED屏上电进入工作状态
+  31   1          I2C_init ();//初始化模块I2C总线
+  32   1          OLED_init();//初始化OLED屏
+  33   1          OLED_CLR();//清空屏幕
+  34   1          OLED_LIT(255);//设置全屏亮度
+  35   1        
+  36   1          //初始化按键（默认双向模式）
+  37   1          P00=1;//设置【按键1】的2个引脚的电平
+  38   1          P02=0;//使按键另一引脚接GND 
+  39   1        
+  40   1          OLED_CLR();//清空屏幕
+  41   1          OLED_ASCII_0816(0,0,'>'); //发送ASCII码1个字符
+  42   1          OLED_ASCII_0816_STR(0,8,"  EEPROM TEST   "); //发送ASCII字符串
+  43   1      
+  44   1          //【EEPROM读】以下是将EEPROM中保存的计数值写入变量a
+  45   1          EEPROM_READ(2);//开机后从EEPROM读出保存的计数值
+  46   1          a = (EEPROM_BUF[0]<<8)+EEPROM_BUF[1];//将计数值写入变量a
+  47   1        
+  48   1          OLED_ASCII_0816(4,8*6,('0'+a%1000/100)); //发送ASCII码1个字符
+  49   1          OLED_ASCII_0816(4,8*7,('0'+a%100/10)); //发送ASCII码1个字符
+  50   1          OLED_ASCII_0816(4,8*8,('0'+a%10)); //发送ASCII码1个字符
+  51   1                
+  52   1          while(1) //主循环
+  53   1          {
+  54   2            if(P00 == 0){ //判断按键是否按下（按下为0）
+C51 COMPILER V9.60.7.0   MAIN                                                              10/01/2025 22:01:59 PAGE 2   
+
+  55   3              DELAY_MS(20); //延时躲开抖动
+  56   3              if(P00 == 0){ //稳定后再次判断按键是否按下（按下为0）
+  57   4      
+  58   4                a++;//计数值加1
+  59   4                if(a>999)a=0;//当计算加到999后清0 
+  60   4                
+  61   4                //【EEPROM写】以下是将计数值a拆分成2个字节保存到EEPROM
+  62   4                EEPROM_BUF[0] = a/0x100;
+  63   4                EEPROM_BUF[1] = a%0x100;
+  64   4                EEPROM_WRITE (2);//将a的值高8位写入数组[0]，低8位写入[1]
+  65   4                
+  66   4                OLED_ASCII_0816(4,8*6,('0'+a%1000/100)); //发送ASCII码1个字符
+  67   4                OLED_ASCII_0816(4,8*7,('0'+a%100/10)); //发送ASCII码1个字符
+  68   4                OLED_ASCII_0816(4,8*8,('0'+a%10)); //发送ASCII码1个字符
+  69   4                          
+  70   4                while(P00 == 0);//等待按键放开
+  71   4                DELAY_MS(20); //延时躲开抖动
+  72   4              }       
+  73   3            } 
+  74   2          }        
+  75   1      }
+  76          /*********************************************************************************************/
+  77          
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =   1349    ----
+   CONSTANT SIZE    =   2739    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =      4      65
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =      1       1
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)
